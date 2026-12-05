@@ -1,0 +1,8 @@
+# Apache 2.4 usa Require, o Deny antigo só vale com mod_access_compat
+<IfModule mod_authz_core.c>
+    Require all denied
+</IfModule>
+<IfModule !mod_authz_core.c>
+    Order allow,deny
+    Deny from all
+</IfModule>
