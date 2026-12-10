@@ -5,7 +5,7 @@ FROM php:8.3-apache
 RUN a2enmod rewrite headers expires deflate \
  && sed -ri 's/AllowOverride None/AllowOverride All/' /etc/apache2/apache2.conf \
  && printf 'ServerTokens Prod\nServerSignature Off\n' > /etc/apache2/conf-enabled/zz-esconder-versao.conf \
- && printf 'upload_max_filesize=2M\npost_max_size=8M\nmax_file_uploads=20\nmax_execution_time=30\nexpose_php=Off\n' > /usr/local/etc/php/conf.d/assinatura.ini
+ && printf 'upload_max_filesize=5M\npost_max_size=8M\nmax_file_uploads=20\nmax_execution_time=30\nexpose_php=Off\n' > /usr/local/etc/php/conf.d/assinatura.ini
 
 COPY --chown=www-data:www-data . /var/www/html/
 # no repositório o arquivo se chama "htaccess" (sem ponto) para não esconder no Finder; no servidor ele vira o .htaccess

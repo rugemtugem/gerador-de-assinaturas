@@ -7,13 +7,13 @@ ServerSignature Off
 # Configurações de upload (ajuste conforme necessário)
 # php_value só existe com mod_php; em PHP-FPM/CGI derrubava o site com erro 500
 <IfModule mod_php.c>
-    php_value upload_max_filesize 2M
+    php_value upload_max_filesize 5M
     php_value post_max_size 8M
     php_value max_file_uploads 20
     php_value max_execution_time 30
 </IfModule>
 <IfModule mod_php7.c>
-    php_value upload_max_filesize 2M
+    php_value upload_max_filesize 5M
     php_value post_max_size 8M
     php_value max_file_uploads 20
     php_value max_execution_time 30
