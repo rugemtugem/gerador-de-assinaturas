@@ -73,6 +73,8 @@ ServerSignature Off
 <IfModule mod_rewrite.c>
     RewriteEngine On
     RewriteCond %{HTTPS} off
+    # atrás do proxy do Dokploy o HTTPS termina no Traefik e o contêiner recebe http: sem esta linha o redirecionamento não acaba
+    RewriteCond %{HTTP:X-Forwarded-Proto} !https [NC]
     # em localhost fica em http, senão o teste local quebra
     RewriteCond %{HTTP_HOST} !^(localhost|127\.0\.0\.1)(:\d+)?$ [NC]
     RewriteRule ^(.*)$ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]

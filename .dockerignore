@@ -1,0 +1,8 @@
+node_modules
+.git
+.DS_Store
+uploads/*
+!uploads/index.html
+!uploads/.htaccess
+admin/data/*
+.env
