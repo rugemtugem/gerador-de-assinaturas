@@ -20,7 +20,7 @@ Ferramenta web profissional para criação de assinaturas de e-mail corporativas
 - 📖 **Guia de Instalação** — Modal com instruções para Gmail, Outlook, Apple Mail
 - 📤 **Upload de Imagens** — Drag & drop para foto e logo com validação
 - ✂️ **Recorte antes do envio**: janela para enquadrar foto e logo (arrastar, zoom, girar), feita com Cropper.js 1.6.2; só o recorte sobe, em tamanho de assinatura
-- 🖼️ **Ícones Flaticon CDN** — PNGs universalmente compatíveis com email clients
+- **Ícones próprios em PNG**, servidos pelo próprio site (img/icones/), no traço da biblioteca da marca
 - 🌙 **Dark Theme** — Glassmorphism com gradients animados
 - 📱 **Responsivo** — Layout adaptável para mobile e desktop
 - 🔔 **Toast Notifications** — Feedback visual animado (sucesso/erro/info)
@@ -32,12 +32,14 @@ Ferramenta web profissional para criação de assinaturas de e-mail corporativas
 
 | Template | Estilo | Foto | Logo | Ícones |
 |----------|--------|:----:|:----:|:------:|
-| **Modelo 1** — Clássico | Divisor vertical, Times New Roman | 150px | Abaixo da foto | ✅ Email, Tel, Endereço, Empresa |
-| **Modelo 2** — Horizontal | Gradient header, cards | 70px circular | Rodapé direito | ✅ Todos + Website |
-| **Modelo 3** — Minimalista | Tipografia leve, gradiente sutil | 50px circular | Rodapé | 🏢 Empresa |
-| **Modelo 4** — Corporate Dark | Fundo escuro, borda gradiente | 70px circular | Abaixo do contato | ✅ Todos com highlight |
+| **Modelo 1**, Clássico | Fio vertical na cor da paleta, fundo branco | 120px | Abaixo da foto | E-mail, telefone, endereço, site |
+| **Modelo 2**, Horizontal | Faixa de cor sólida no topo, contato em fundo claro | 72px redonda | Rodapé direito | E-mail, telefone, endereço, site |
+| **Modelo 3**, Minimalista | Só texto, fio curto na cor da paleta | 48px redonda | Rodapé | Só redes |
+| **Modelo 4**, Corporate Dark | Fundo noite (#1a202c), barra lateral na cor da paleta | 72px redonda | Em placa branca | E-mail, telefone, endereço, site |
 
-**Todos incluem:** disclaimer de confidencialidade, links clicáveis (email, telefone, Google Maps), redes sociais (LinkedIn, Instagram, Twitter/X).
+**Todos incluem:** aviso de confidencialidade, links clicáveis (e-mail, telefone, Google Maps) e as redes preenchidas (LinkedIn, Instagram, X), com o rótulo "Siga-nos" na mesma linha dos ícones.
+
+**Regras de e-mail que os quatro seguem** (estão em `modelos.js`): tabela, estilo inline, Arial, cada modelo com o próprio fundo em cor sólida (o texto não depende do fundo do cliente no modo escuro), nenhum gradiente nem SVG, imagem com largura e altura no HTML. A cor da paleta passa por uma conta de contraste antes de virar texto: se não chega a 4,5:1 sobre o fundo onde cai, ela escurece ou clareia até chegar.
 
 ---
 
@@ -47,7 +49,8 @@ Ferramenta web profissional para criação de assinaturas de e-mail corporativas
 assinatura/
 ├── index.html              # Frontend — formulário e preview
 ├── style.css               # Design system (CSS custom properties)
-├── script.js               # Lógica (templates, paletas, live preview)
+├── modelos.js              # Os quatro modelos da assinatura e a conta de contraste
+├── script.js               # Formulário, paletas, prévia e cópia
 ├── recorte.js              # Janela de recorte da foto e do logo (Cropper.js)
 ├── upload.php              # Backend de upload com validação
 ├── htaccess                # Config Apache (cache, GZIP, segurança)
@@ -148,20 +151,13 @@ Em servidor que não lê `.htaccess` (Nginx, por exemplo), aponte `ASSINATURA_DA
 | **Sunset** | `#E63946` | `#F4A261` |
 | **Custom** | 🎨 Color picker | 🎨 Color picker |
 
-### Ícones de Contato (Flaticon CDN)
+### Ícones da assinatura
 
-Os ícones de contato e redes sociais utilizam **PNGs do CDN Flaticon** — formato universalmente suportado por todos os clientes de email (Gmail, Outlook, Apple Mail, Thunderbird).
+PNG de 48 px (mostrado em 16 e 20 px), fundo transparente, em `img/icones/marca/` (traço cinza com um trecho laranja, para a paleta Rugemtugem) e `img/icones/neutro/` (só cinza, para as outras paletas). Desenho da Lucide (ISC) e o X da Tabler (MIT), grade 24 e traço 2, como a biblioteca da marca.
 
-| Ícone | Uso | Flaticon ID |
-|-------|-----|-------------|
-| 📧 Email | Contato | `732/732200` |
-| 📞 Telefone | Contato | `724/724664` |
-| 📍 Localização | Endereço | `684/684908` |
-| 🌐 Website | URL | `3687/3687554` |
-| 🏢 Empresa | Nome da empresa | `4514/4514940` |
-| LinkedIn | Rede social | `174/174857` |
-| Instagram | Rede social | `174/174855` |
-| Twitter/X | Rede social | `733/733579` |
+O traço é `#718096` porque passa de 3:1 no branco (4,02) e no fundo escuro (4,06): o ícone continua visível quando o Gmail do celular inverte as cores.
+
+Para gerar de novo: `SHARP_DE=/caminho/de/um/projeto/com/sharp node ferramentas/gerar-icones.mjs`.
 
 ---
 

@@ -1258,3 +1258,31 @@ body {
 #recorteModal .modal-footer .btn {
     min-height: 44px;
 }
+
+/* ===== FUNDO DA PRÉVIA ===== */
+/* a assinatura leva o próprio fundo; aqui só dá para ver como ela fica numa caixa de entrada escura */
+#sigPreview {
+    background: #ffffff;
+    border-radius: 12px;
+    padding: 16px;
+    overflow-x: auto;
+    transition: background-color 0.2s ease;
+}
+
+#sigPreview.fundo-escuro {
+    background: #1a202c;
+}
+
+.btn-fundo-preview {
+    margin-left: 12px;
+    border: 1px solid #cbd5e0;
+    color: #2d3748;
+    background: #ffffff;
+    font-weight: 500;
+}
+
+.btn-fundo-preview[aria-pressed="true"] {
+    background: #1a202c;
+    border-color: #1a202c;
+    color: #f7fafc;
+}

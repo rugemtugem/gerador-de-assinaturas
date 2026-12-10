@@ -6,3 +6,4 @@ uploads/*
 !uploads/.htaccess
 admin/data/*
 .env
+ferramentas

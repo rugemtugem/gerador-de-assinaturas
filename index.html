@@ -328,6 +328,9 @@
             <div class="preview-header">
               <i class="bi bi-eye"></i>
               Pré-visualização
+              <!-- a assinatura cai em caixa de entrada clara e escura: dá para conferir as duas aqui -->
+              <button type="button" id="fundoPreviewBtn" class="btn btn-sm btn-fundo-preview" aria-pressed="false"
+                onclick="alternarFundoPreview()">Ver em fundo escuro</button>
             </div>
             <button type="button" id="copySignatureBtn" class="btn btn-secondary btn-sm position-absolute"
               style="top: 15px; right: 15px; z-index: 10;" onclick="copyVisibleHTMLFromPreview()">
@@ -691,6 +694,7 @@
   <script src="https://cdn.jsdelivr.net/npm/cropperjs@1.6.2/dist/cropper.min.js"
     integrity="sha384-jrOgQzBlDeUNdmQn3rUt/PZD+pdcRBdWd/HWRqRo+n2OR2QtGyjSaJC0GiCeH+ir" crossorigin="anonymous"></script>
   <script src="recorte.js"></script>
+  <script src="modelos.js"></script>
   <script src="script.js"></script>
 </body>
 
