@@ -107,68 +107,8 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 });
 
-/* ===== FUNCIONALIDADE DRAG & DROP ===== */
-/**
- * Configura a funcionalidade de arrastar e soltar para áreas de upload
- * @param {HTMLElement} uploadArea - Elemento da área de upload
- * @param {HTMLInputElement} fileInput - Input file correspondente
- */
-function setupDragAndDrop(uploadArea, fileInput) {
-  uploadArea.addEventListener('dragover', (e) => {
-    e.preventDefault();
-    uploadArea.classList.add('dragover');
-  });
-
-  uploadArea.addEventListener('dragleave', () => {
-    uploadArea.classList.remove('dragover');
-  });
-
-  uploadArea.addEventListener('drop', (e) => {
-    e.preventDefault();
-    uploadArea.classList.remove('dragover');
-    const files = e.dataTransfer.files;
-    if (files.length > 0) {
-      fileInput.files = files;
-      updateFileUploadDisplay(uploadArea, files[0].name);
-    }
-  });
-}
-
-/**
- * Atualiza a exibição visual da área de upload após seleção de arquivo
- * @param {HTMLElement} uploadArea - Área de upload a ser atualizada
- * @param {string} fileName - Nome do arquivo selecionado
- */
-function updateFileUploadDisplay(uploadArea, fileName) {
-  uploadArea.innerHTML = `
-        <i class="bi bi-check-circle upload-icon text-success"></i>
-        <p class="mb-0 text-success">${fileName}</p>
-        <small class="text-muted">Arquivo selecionado</small>
-      `;
-}
-
-/* ===== INICIALIZAÇÃO DO DOM ===== */
-document.addEventListener('DOMContentLoaded', () => {
-  const photoUpload = document.querySelector('.photo-upload');
-  const logoUpload = document.querySelector('.logo-upload');
-  const photoInput = document.getElementById('photo');
-  const logoInput = document.getElementById('logo');
-
-  setupDragAndDrop(photoUpload, photoInput);
-  setupDragAndDrop(logoUpload, logoInput);
-
-  photoInput.addEventListener('change', (e) => {
-    if (e.target.files.length > 0) {
-      updateFileUploadDisplay(photoUpload, e.target.files[0].name);
-    }
-  });
-
-  logoInput.addEventListener('change', (e) => {
-    if (e.target.files.length > 0) {
-      updateFileUploadDisplay(logoUpload, e.target.files[0].name);
-    }
-  });
-});
+/* ===== ESCOLHA DAS IMAGENS ===== */
+// clique, teclado, arrastar e recorte ficam em recorte.js: a imagem só vale depois de enquadrada
 
 /* ===== FUNÇÃO DE UPLOAD DE IMAGEM ===== */
 /**
@@ -176,12 +116,14 @@ document.addEventListener('DOMContentLoaded', () => {
  * @param {string} inputId - ID do input file
  * @returns {Promise<string>} URL da imagem uploadada ou string vazia
  */
-async function uploadImage(inputId, type) {
-  const input = document.getElementById(inputId);
-  if (!input.files[0]) return '';
+async function uploadImage(type) {
+  const recorte = window.Recorte && window.Recorte.pegar(type);
+  if (!recorte) return '';
+  // o mesmo recorte não sobe de novo a cada clique em Gerar
+  if (recorte.url) return recorte.url;
 
   const fd = new FormData();
-  fd.append('image', input.files[0]);
+  fd.append('image', recorte.blob, recorte.nome);
   fd.append('type', type || 'photo');
 
   try {
@@ -189,6 +131,7 @@ async function uploadImage(inputId, type) {
     const data = await res.json();
     // sem isso a recusa do servidor (tamanho, formato, limite) passava calada
     if (data.error) showToast(data.error, 'error', 5000);
+    if (data.url) recorte.url = data.url;
     return data.url || '';
   } catch (error) {
     console.error('Erro no upload:', error);
@@ -209,22 +152,9 @@ document.getElementById('sigForm').addEventListener('submit', async e => {
   try {
     // Upload paralelo das duas imagens
     const [photoURL, logoURL] = await Promise.all([
-      uploadImage('photo', 'photo'),
-      uploadImage('logo', 'logo'),
+      uploadImage('photo'),
+      uploadImage('logo'),
     ]);
-
-    // Atualiza display visual após upload
-    const photoInput = document.getElementById('photo');
-    const logoInput = document.getElementById('logo');
-    const photoUploadArea = document.querySelector('.file-upload-area:first-of-type');
-    const logoUploadArea = document.querySelector('.file-upload-area:last-of-type');
-
-    if (photoURL && photoInput.files[0]) {
-      updateFileUploadDisplay(photoUploadArea, photoInput.files[0].name);
-    }
-    if (logoURL && logoInput.files[0]) {
-      updateFileUploadDisplay(logoUploadArea, logoInput.files[0].name);
-    }
 
     // Coleta dados do formulário
     const name = document.getElementById('name').value;
@@ -306,7 +236,7 @@ document.getElementById('sigForm').addEventListener('submit', async e => {
                 <tr>
                   <td style="padding:0px 1px 0px 0px">
                     <a href="${website}" target="_blank" style="text-decoration:none">
-                      <img src="${logoURL}" alt="Logo da empresa" width="150" height="97" style="display:block;border:0;max-width:150px">
+                      <img src="${logoURL}" alt="Logo da empresa" width="150" style="display:block;border:0;max-width:150px;height:auto">
                     </a>
                   </td>
                 </tr>
@@ -1270,76 +1200,6 @@ function restoreFormData() {
     } catch (e) { /* corrupted data, ignore */ }
 }
 
-/* ===== P4: UPLOAD PREVIEW ===== */
-
-function setupUploadPreviews() {
-    const photoInput = document.getElementById('photo');
-    const logoInput = document.getElementById('logo');
-
-    if (photoInput) {
-        photoInput.addEventListener('change', function () {
-            showUploadPreview(this, '.photo-upload');
-        });
-    }
-    if (logoInput) {
-        logoInput.addEventListener('change', function () {
-            showUploadPreview(this, '.logo-upload');
-        });
-    }
-}
-
-function showUploadPreview(input, areaSelector) {
-    const area = document.querySelector(areaSelector);
-    if (!area || !input.files || !input.files[0]) return;
-
-    const file = input.files[0];
-    const reader = new FileReader();
-
-    reader.onload = function (e) {
-        // Remover preview anterior
-        const oldPreview = area.querySelector('.upload-preview-container');
-        if (oldPreview) oldPreview.remove();
-
-        const container = document.createElement('div');
-        container.className = 'upload-preview-container';
-        container.innerHTML = `
-      <img src="${e.target.result}" alt="Preview" class="upload-preview-img">
-      <div class="upload-preview-overlay">
-        <span class="upload-preview-name">${file.name}</span>
-        <button type="button" class="upload-preview-remove" onclick="removeUploadPreview(this, '${areaSelector}', '${input.id}')">
-          <i class="bi bi-x-circle-fill"></i>
-        </button>
-      </div>
-    `;
-
-        // Esconder o conteúdo original da area
-        const originalContent = area.querySelectorAll(':scope > *:not(.upload-preview-container)');
-        originalContent.forEach(el => el.style.display = 'none');
-
-        area.appendChild(container);
-        area.classList.add('has-preview');
-    };
-
-    reader.readAsDataURL(file);
-}
-
-function removeUploadPreview(btn, areaSelector, inputId) {
-    event.stopPropagation();
-    const area = document.querySelector(areaSelector);
-    const input = document.getElementById(inputId);
-    if (area) {
-        const preview = area.querySelector('.upload-preview-container');
-        if (preview) preview.remove();
-        // Mostrar conteúdo original
-        const originalContent = area.querySelectorAll(':scope > *');
-        originalContent.forEach(el => el.style.display = '');
-        area.classList.remove('has-preview');
-    }
-    if (input) {
-        input.value = '';
-    }
-}
-
 /* ===== INICIALIZAÇÃO GERAL ===== */
 document.addEventListener('DOMContentLoaded', function () {
     // P3: Máscara de telefone
@@ -1360,9 +1220,6 @@ document.addEventListener('DOMContentLoaded', function () {
 
     // P3: Restaurar dados salvos
     restoreFormData();
-
-    // P4: Upload previews
-    setupUploadPreviews();
 
     // P3: Contador inicial
     updateFieldCounter();

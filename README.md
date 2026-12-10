@@ -19,6 +19,7 @@ Ferramenta web profissional para criação de assinaturas de e-mail corporativas
 - 📋 **Copiar & Colar** — Cópia direta para clipboard compatível com email clients
 - 📖 **Guia de Instalação** — Modal com instruções para Gmail, Outlook, Apple Mail
 - 📤 **Upload de Imagens** — Drag & drop para foto e logo com validação
+- ✂️ **Recorte antes do envio**: janela para enquadrar foto e logo (arrastar, zoom, girar), feita com Cropper.js 1.6.2; só o recorte sobe, em tamanho de assinatura
 - 🖼️ **Ícones Flaticon CDN** — PNGs universalmente compatíveis com email clients
 - 🌙 **Dark Theme** — Glassmorphism com gradients animados
 - 📱 **Responsivo** — Layout adaptável para mobile e desktop
@@ -47,6 +48,7 @@ assinatura/
 ├── index.html              # Frontend — formulário e preview
 ├── style.css               # Design system (CSS custom properties)
 ├── script.js               # Lógica (templates, paletas, live preview)
+├── recorte.js              # Janela de recorte da foto e do logo (Cropper.js)
 ├── upload.php              # Backend de upload com validação
 ├── htaccess                # Config Apache (cache, GZIP, segurança)
 │

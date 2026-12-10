@@ -447,7 +447,8 @@ body {
 
 /* ── Tablet landscape / small desktop ── */
 @media (max-width: 992px) {
-    .row {
+    /* só a linha principal inverte (prévia em cima); antes valia para toda .row e o formulário saía de trás para frente */
+    .main-container > .row {
         flex-direction: column-reverse;
     }
 
@@ -1055,4 +1056,205 @@ body {
     padding: 0;
     border-style: solid;
     border-color: rgba(16, 185, 129, 0.3);
+}
+/* ===== RECORTE DA FOTO E DO LOGO ===== */
+.file-upload-area:focus-visible {
+    outline: 2px solid var(--secondary-color);
+    outline-offset: 3px;
+}
+
+.upload-preview-logo {
+    object-fit: contain;
+    /* logo largo ficava baixinho e a faixa do nome cobria tudo */
+    height: 140px;
+    padding: 10px 10px 40px;
+    background: repeating-conic-gradient(#2a2a3a 0% 25%, #1f1f2c 0% 50%) 50% / 16px 16px;
+}
+
+.upload-preview-botoes {
+    display: flex;
+    gap: 10px;
+}
+
+.upload-preview-ajustar {
+    background: none;
+    border: none;
+    color: #fff;
+    font-size: 1.1rem;
+    padding: 0;
+    line-height: 1;
+}
+
+.upload-preview-ajustar:focus-visible,
+.upload-preview-remove:focus-visible {
+    outline: 2px solid #fff;
+    outline-offset: 2px;
+    border-radius: 4px;
+}
+
+.recorte-dialog {
+    max-width: 560px;
+}
+
+.recorte-dica {
+    color: rgba(229, 231, 235, 0.8);
+    font-size: 0.85rem;
+}
+
+.recorte-palco {
+    height: 420px;
+    background: #000;
+    border-radius: 12px;
+    overflow: hidden;
+    /* sem isso o navegador rola a página no lugar de mover a imagem */
+    touch-action: none;
+}
+
+.recorte-palco:focus-visible {
+    outline: 2px solid var(--secondary-color);
+    outline-offset: 3px;
+}
+
+.recorte-palco img {
+    display: block;
+    max-width: 100%;
+}
+
+/* nos modelos 2, 3 e 4 a foto sai redonda: a máscara mostra o que vai aparecer */
+.recorte-redondo .cropper-view-box,
+.recorte-redondo .cropper-face {
+    border-radius: 50%;
+}
+
+.recorte-redondo .cropper-view-box {
+    outline: 0;
+    box-shadow: 0 0 0 2px var(--secondary-color);
+}
+
+.recorte-palco .cropper-view-box {
+    outline-color: var(--secondary-color);
+}
+
+.recorte-palco .cropper-line,
+.recorte-palco .cropper-point {
+    background-color: var(--secondary-color);
+}
+
+.recorte-palco .cropper-point {
+    width: 10px;
+    height: 10px;
+    opacity: 1;
+}
+
+.recorte-rotulo {
+    color: #e5e7eb;
+    font-size: 0.85rem;
+    font-weight: 600;
+    margin: 0;
+}
+
+.recorte-zoom {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 1rem;
+}
+
+.recorte-zoom .form-range {
+    flex: 1;
+    accent-color: var(--secondary-color);
+}
+
+.recorte-proporcao {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 0 0 1rem;
+    padding: 0;
+    border: 0;
+}
+
+.recorte-proporcao[hidden] {
+    display: none;
+}
+
+.recorte-proporcao legend {
+    float: none;
+    width: auto;
+}
+
+.recorte-ferramentas {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.btn-recorte {
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    color: #f3f4f6;
+    min-height: 44px;
+    min-width: 44px;
+}
+
+.btn-recorte:hover {
+    background: rgba(255, 255, 255, 0.16);
+    color: #fff;
+}
+
+.btn-recorte:focus-visible,
+.btn-check:focus-visible + .btn-recorte {
+    outline: 2px solid var(--secondary-color);
+    outline-offset: 2px;
+    box-shadow: none;
+}
+
+.btn-check:checked + .btn-recorte {
+    background: var(--secondary-color);
+    border-color: var(--secondary-color);
+    color: #1a1a2e;
+    font-weight: 600;
+}
+
+@media (max-width: 575.98px) {
+    .recorte-palco {
+        /* tela cheia no celular: o palco pega o que sobra depois dos controles */
+        height: calc(100dvh - 380px);
+        min-height: 240px;
+    }
+
+    /* o logo tem a linha de formatos a mais: o palco cede o espaço para Girar e Recomeçar caberem */
+    .recorte-palco.recorte-logo {
+        height: calc(100dvh - 520px);
+        min-height: 200px;
+    }
+
+    .recorte-ferramentas .btn {
+        flex: 1;
+    }
+
+    #recorteModal .modal-footer .btn {
+        flex: 1;
+    }
+}
+
+/* o polegar azul padrão do Bootstrap destoava do tema */
+.recorte-zoom .form-range::-webkit-slider-thumb {
+    background-color: var(--secondary-color);
+}
+
+.recorte-zoom .form-range::-moz-range-thumb {
+    background-color: var(--secondary-color);
+}
+
+.recorte-zoom .form-range:focus::-webkit-slider-thumb {
+    box-shadow: 0 0 0 3px #0d0d0d, 0 0 0 5px var(--secondary-color);
+}
+
+.recorte-zoom .form-range:focus::-moz-range-thumb {
+    box-shadow: 0 0 0 3px #0d0d0d, 0 0 0 5px var(--secondary-color);
+}
+
+#recorteModal .modal-footer .btn {
+    min-height: 44px;
 }
