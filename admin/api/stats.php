@@ -51,6 +51,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $action = $input['action'] ?? '';
 
     switch ($action) {
+        case 'segundo_fator':
+            sf_api($input);
+            break;
+
         case 'clear_logs':
             if (file_exists(ACTIVITY_LOG)) {
                 file_put_contents(ACTIVITY_LOG, '');

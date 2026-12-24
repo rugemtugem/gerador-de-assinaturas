@@ -1,6 +1,10 @@
 # Previne listagem de diretório
 Options -Indexes
 
+# Dados do painel nunca saem pelo navegador. A regra fica aqui na raiz porque no contêiner o volume
+# esconde o .htaccess de dentro da pasta, e em 24/12/2026 ela estava aberta no ar por isso
+RedirectMatch 404 /admin/data(/|$)
+
 # Desativa a assinatura do servidor
 ServerSignature Off
 

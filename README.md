@@ -66,6 +66,8 @@ assinatura/
 └── admin/                  # 🛡️ Painel Command Center
     ├── admin.php            # Router (login + sidebar layout)
     ├── helpers.php          # Utilitários (auth, logging, config)
+    ├── entrada.php          # Tela de entrada: senha e código
+    ├── segundo-fator.php    # Código do aplicativo autenticador
     ├── definir-senha.php    # Define a senha do painel (só no terminal)
     ├── data/                # config, log, stats e senha (fora do git)
     ├── assets/
@@ -131,6 +133,16 @@ php admin/definir-senha.php
 php admin/definir-senha.php --hash
 # copie o hash para ADMIN_PASSWORD_HASH no servidor (veja .env.example)
 ```
+
+### Segundo fator
+
+Em **Admin → Configurações → Segundo fator**. Depois da senha, o painel pede o código de um aplicativo autenticador (Google Authenticator, Authy, 1Password). Nasce desligado. Ao ligar, guarde os 8 códigos de recuperação.
+
+Perdeu o celular e os códigos? No terminal do servidor: `php admin/definir-senha.php --desligar-segundo-fator`.
+
+A chave fica em `admin/data/admin-segundo-fator.php`, fora do git e do backup em ZIP. Testes: `php tests/painel-entrada.test.php`.
+
+### Trocar a senha
 
 Com o arquivo, dá para trocar a senha depois em **Admin → Configurações → Segurança**. Com a variável, troque no servidor.
 

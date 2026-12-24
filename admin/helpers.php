@@ -109,9 +109,35 @@ function rate_hits($key, $windowSec, $add = false, $clear = false)
     return $count;
 }
 
+/**
+ * Quem está do outro lado. No contêiner todo pedido chega pelo proxy, então o endereço vem do cabeçalho dele.
+ * Só acredito no cabeçalho se quem conecta é da rede interna, e só no último valor: os da esquerda o visitante inventa.
+ */
 function client_ip()
 {
-    return $_SERVER['REMOTE_ADDR'] ?? '0.0.0.0';
+    $direto = $_SERVER['REMOTE_ADDR'] ?? '0.0.0.0';
+    $deFora = filter_var($direto, FILTER_VALIDATE_IP, FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE);
+    $lista = explode(',', $_SERVER['HTTP_X_FORWARDED_FOR'] ?? '');
+    $ultimo = trim(end($lista));
+    return !$deFora && filter_var($ultimo, FILTER_VALIDATE_IP) ? $ultimo : $direto;
+}
+
+/** Endereço para contar limite. Em IPv6 uma casa só tem milhões deles, então conto o bloco. */
+function limit_ip()
+{
+    $ip = client_ip();
+    return strpos($ip, ':') === false ? $ip : bin2hex(substr((string) inet_pton($ip), 0, 8));
+}
+
+function login_key()
+{
+    return 'login|' . limit_ip();
+}
+
+/** Arquivo do painel com a versão junto: o navegador guarda por uma semana. */
+function asset($file)
+{
+    return 'assets/' . $file . '?v=' . substr(md5_file(ADMIN_DIR . '/assets/' . $file), 0, 8);
 }
 
 function is_https()
@@ -260,12 +286,15 @@ function log_action($action, $detail = '', $status = 'ok')
         'action' => $action,
         'user' => 'admin',
         'detail' => $detail,
-        'ip' => $_SERVER['REMOTE_ADDR'] ?? '127.0.0.1',
+        'ip' => client_ip(),
         'status' => $status
     ], JSON_UNESCAPED_UNICODE);
 
     // Append
     file_put_contents(ACTIVITY_LOG, $entry . "\n", FILE_APPEND);
+    // no terminal quem roda é o root: sem devolver o dono, o site não escreve mais no log e a entrada quebra
+    if (PHP_SAPI === 'cli')
+        @chown(ACTIVITY_LOG, fileowner(DATA_DIR));
 
     // Rotação: manter apenas 500 linhas
     if (file_exists(ACTIVITY_LOG)) {
@@ -480,3 +509,5 @@ function format_bytes($bytes)
         return round($bytes / 1024, 1) . ' KB';
     return $bytes . ' B';
 }
+
+require_once __DIR__ . '/segundo-fator.php';

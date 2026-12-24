@@ -2,6 +2,7 @@
 // Define a senha do painel na instalação. Roda só no terminal do servidor:
 //   php admin/definir-senha.php           grava o hash em data/admin-senha.php (fora do git)
 //   php admin/definir-senha.php --hash    só mostra o hash, para pôr em ADMIN_PASSWORD_HASH
+//   php admin/definir-senha.php --desligar-segundo-fator    perdeu o celular e os códigos de recuperação
 
 // pelo navegador não faz nada, senão qualquer um definia a senha
 if (PHP_SAPI !== 'cli') {
@@ -10,6 +11,20 @@ if (PHP_SAPI !== 'cli') {
 }
 
 require_once __DIR__ . '/helpers.php';
+
+if (in_array('--desligar-segundo-fator', $argv, true)) {
+    if (!is_file(SF_ARQUIVO)) {
+        fwrite(STDOUT, "O segundo fator já estava desligado.\n");
+        exit(0);
+    }
+    if (!unlink(SF_ARQUIVO)) {
+        fwrite(STDERR, 'Não consegui apagar ' . SF_ARQUIVO . ". Confira a permissão da pasta.\n");
+        exit(1);
+    }
+    log_action('config', 'Segundo fator desligado pelo terminal', 'ok');
+    fwrite(STDOUT, "Segundo fator desligado. A senha continua a mesma.\n");
+    exit(0);
+}
 
 $onlyHash = in_array('--hash', $argv, true);
 

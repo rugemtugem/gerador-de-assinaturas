@@ -10,6 +10,7 @@ const Admin = {
     init() {
         this.initNavigation();
         this.initMobileToggle();
+        this.initSegundoFator();
         this.loadSection(this.currentSection);
     },
 
@@ -667,6 +668,105 @@ const Admin = {
             this.toast('Configurações salvas!', 'success');
         } else {
             this.toast(result?.error || 'Erro ao salvar', 'error');
+        }
+    },
+
+    // ─── SEGUNDO FATOR ───────────────────────────────────
+    initSegundoFator() {
+        const caixa = document.getElementById('segundoFator');
+        if (!caixa) return;
+        const status = document.getElementById('sfStatus');
+        const guardei = document.getElementById('sfGuardei');
+        const fim = document.getElementById('sfFim');
+
+        const mostrar = (nome) => {
+            caixa.querySelectorAll('[data-sf]').forEach(b => { b.hidden = b.dataset.sf !== nome; });
+            status.textContent = '';
+            const bloco = caixa.querySelector(`[data-sf="${nome}"]`);
+            (bloco.querySelector('h3') || bloco.querySelector('button')).focus();
+        };
+        const limpar = (form) => form.querySelectorAll('.sf-erro').forEach(p => {
+            const campo = document.getElementById(p.dataset.de);
+            campo.removeAttribute('aria-invalid');
+            campo.removeAttribute('aria-describedby');
+            p.remove();
+        });
+        const acusar = (campo, texto) => {
+            const p = document.createElement('p');
+            p.className = 'sf-erro';
+            p.id = campo.id + 'Erro';
+            p.dataset.de = campo.id;
+            p.setAttribute('role', 'alert');
+            p.textContent = texto;
+            campo.after(p);
+            campo.setAttribute('aria-invalid', 'true');
+            campo.setAttribute('aria-describedby', p.id);
+            campo.focus();
+            campo.select();
+        };
+        const pedir = (dados) => this.fetch('api/stats.php', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ action: 'segundo_fator', ...dados })
+        });
+        const recarregar = () => {
+            // volta para esta mesma parte, já com o estado novo
+            sessionStorage.setItem('sf-voltar', '1');
+            location.reload();
+        };
+
+        document.getElementById('sfComecar')?.addEventListener('click', async () => {
+            const r = await pedir({ passo: 'iniciar' });
+            if (!r?.success) { status.textContent = r?.error || 'Não deu para começar. Tente de novo.'; return; }
+            document.getElementById('sfChave').textContent = r.chave;
+            document.getElementById('sfLink').href = r.link;
+            mostrar('chave');
+        });
+        caixa.querySelectorAll('[data-sf-ir]').forEach(b => b.addEventListener('click', () => mostrar(b.dataset.sfIr)));
+        caixa.querySelectorAll('[data-sf-copiar]').forEach(b => b.addEventListener('click', async () => {
+            const lista = b.dataset.sfCopiar === 'sfCodigos';
+            const texto = document.getElementById(b.dataset.sfCopiar).textContent;
+            try {
+                await navigator.clipboard.writeText(lista ? texto : texto.replace(/\s/g, ''));
+                status.textContent = lista ? 'Códigos copiados.' : 'Chave copiada.';
+            } catch {
+                status.textContent = 'Não deu para copiar. Selecione o texto e copie.';
+            }
+        }));
+        guardei.addEventListener('change', () => { fim.disabled = !guardei.checked; });
+
+        caixa.querySelectorAll('form').forEach(form => form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const botao = form.querySelector('[type="submit"]');
+            if (botao.getAttribute('aria-disabled') === 'true') return;
+            limpar(form);
+            status.textContent = '';
+            const vazio = [...form.querySelectorAll('input[name]')].find(i => !i.value.trim());
+            if (vazio) { acusar(vazio, vazio.name === 'senha' ? 'Digite a senha.' : 'Digite o código.'); return; }
+            if (!form.dataset.passo) { recarregar(); return; }
+
+            botao.setAttribute('aria-disabled', 'true');
+            const dados = Object.fromEntries(new FormData(form));
+            const r = await pedir({ ...dados, passo: form.dataset.passo, guardei: guardei.checked });
+            botao.removeAttribute('aria-disabled');
+            if (!r?.success) {
+                const campo = r?.campo && form.querySelector(`input[name="${r.campo}"]`);
+                if (campo) acusar(campo, r.error);
+                else status.textContent = r?.error || 'Não deu para concluir. Tente de novo.';
+                return;
+            }
+            if (r.codigos) {
+                document.getElementById('sfCodigos').textContent = r.codigos.join('\n');
+                mostrar('codigos');
+            } else recarregar();
+        }));
+
+        if (sessionStorage.getItem('sf-voltar')) {
+            sessionStorage.removeItem('sf-voltar');
+            document.querySelector('.sidebar-link[data-section="settings"]').click();
+            caixa.scrollIntoView({ block: 'center' });
+            status.textContent = 'Pronto.';
+            caixa.querySelector('[data-sf="inicio"] button').focus();
         }
     },
 

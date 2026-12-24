@@ -5,7 +5,8 @@ uploads/*
 !uploads/index.html
 !uploads/.htaccess
 admin/data/*
+!admin/data/.htaccess
 .env
 ferramentas
-
 specs
+tests

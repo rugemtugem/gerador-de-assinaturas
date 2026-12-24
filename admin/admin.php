@@ -22,110 +22,9 @@ if (isset($_GET['logout'])) {
 $config = get_config();
 
 // ===== LOGIN =====
-$loginError = '';
 if (!isset($_SESSION['admin'])) {
-    $passwordHash = get_password_hash();
-    $loginKey = 'login|' . client_ip();
-
-    if ($passwordHash === '') {
-        // sem senha definida na instalação ninguém entra, nem com senha "padrão"
-        $loginError = 'Painel sem senha definida. Defina ADMIN_PASSWORD_HASH no servidor ou rode "php admin/definir-senha.php" (veja o README).';
-        if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-            log_action('login', 'Tentativa sem senha configurada', 'fail');
-        }
-    } elseif ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['senha']) && is_string($_POST['senha'])) {
-        if (rate_hits($loginKey, LOGIN_WINDOW_SEC) >= LOGIN_MAX_FAILS) {
-            http_response_code(429);
-            $loginError = 'Muitas tentativas. Aguarde 15 minutos e tente de novo.';
-            log_action('login', 'Bloqueado por excesso de tentativas', 'fail');
-        } elseif (password_verify($_POST['senha'], $passwordHash)) {
-            rate_hits($loginKey, LOGIN_WINDOW_SEC, false, true);
-            // id novo no login, o de antes pode ter sido plantado
-            session_regenerate_id(true);
-            $_SESSION['admin'] = true;
-            $_SESSION['admin_login_time'] = time();
-            log_action('login', 'Login bem-sucedido', 'ok');
-            header('Location: admin.php');
-            exit;
-        } else {
-            rate_hits($loginKey, LOGIN_WINDOW_SEC, true);
-            $loginError = 'Senha incorreta!';
-            log_action('login', 'Senha incorreta', 'fail');
-        }
-    }
-    ?>
-    <!DOCTYPE html>
-    <html lang="pt-BR">
-
-    <head>
-        <meta charset="UTF-8">
-        <meta name="viewport" content="width=device-width, initial-scale=1.0">
-        <meta name="theme-color" content="#0a0a0f">
-        <title>Login — Painel Admin</title>
-        <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-        <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
-        <link rel="stylesheet" href="assets/admin.css">
-        <link rel="icon" type="image/webp" href="../img/logo-nova.webp">
-    </head>
-
-    <body class="admin-body">
-        <div class="login-wrapper">
-            <div class="login-card <?= $loginError ? 'shake' : '' ?>" id="loginCard">
-                <div class="text-center">
-                    <img src="../img/logo-nova.webp" alt="Rugemtugem" class="login-logo">
-                    <h4>Painel Administrativo</h4>
-                    <p class="login-subtitle">Gerador de Assinaturas — Command Center</p>
-                </div>
-
-                <?php if ($loginError): ?>
-                    <div
-                        style="background:rgba(231,76,60,0.1);border:1px solid rgba(231,76,60,0.3);border-radius:6px;padding:0.6rem 1rem;margin-bottom:1rem;color:#e74c3c;font-size:0.85rem;display:flex;align-items:center;gap:8px;">
-                        <i class="bi bi-exclamation-circle"></i> <?= htmlspecialchars($loginError) ?>
-                    </div>
-                <?php endif; ?>
-
-                <form method="post">
-                    <div class="mb-3">
-                        <label class="form-label">Senha de acesso</label>
-                        <div style="position:relative;">
-                            <input type="password" name="senha" class="form-control" required autofocus
-                                placeholder="••••••••" id="loginPassword" style="padding-right:40px;">
-                            <button type="button" onclick="togglePassword()"
-                                style="position:absolute;right:10px;top:50%;transform:translateY(-50%);background:none;border:none;color:var(--text-muted);cursor:pointer;">
-                                <i class="bi bi-eye" id="toggleIcon"></i>
-                            </button>
-                        </div>
-                    </div>
-                    <button type="submit" class="btn-login">
-                        <i class="bi bi-box-arrow-in-right me-2"></i> Entrar
-                    </button>
-                </form>
-
-                <div class="text-center mt-3">
-                    <a href="../" style="color:var(--text-muted);font-size:0.8rem;text-decoration:none;">
-                        <i class="bi bi-arrow-left"></i> Voltar ao Gerador
-                    </a>
-                </div>
-            </div>
-        </div>
-
-        <script>
-            function togglePassword() {
-                const input = document.getElementById('loginPassword');
-                const icon = document.getElementById('toggleIcon');
-                if (input.type === 'password') {
-                    input.type = 'text';
-                    icon.className = 'bi bi-eye-slash';
-                } else {
-                    input.type = 'password';
-                    icon.className = 'bi bi-eye';
-                }
-            }
-        </script>
-    </body>
-
-    </html>
-    <?php exit;
+    require __DIR__ . '/entrada.php';
+    exit;
 }
 
 // ===== SESSION TIMEOUT CHECK =====
@@ -145,7 +44,7 @@ $maintenance = !empty($config['system']['maintenance_mode']);
     <title>Admin — <?= htmlspecialchars($config['system']['site_name'] ?? 'Rugemtugem') ?></title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
-    <link rel="stylesheet" href="assets/admin.css">
+    <link rel="stylesheet" href="<?= asset('admin.css') ?>">
     <link rel="icon" type="image/webp" href="../img/logo-nova.webp">
 </head>
 
@@ -248,7 +147,7 @@ $maintenance = !empty($config['system']['maintenance_mode']);
     </div>
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-    <script src="assets/admin.js"></script>
+    <script src="<?= asset('admin.js') ?>"></script>
 </body>
 
 </html>

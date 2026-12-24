@@ -83,15 +83,16 @@ body.admin-body {
     margin-bottom: 1rem;
 }
 
-.login-card h4 {
+.login-card .login-titulo {
     font-family: var(--font-ui);
+    font-size: 1.5rem;
     font-weight: 700;
     color: #fff;
     margin-bottom: 0.25rem;
 }
 
 .login-card .login-subtitle {
-    color: var(--text-muted);
+    color: var(--text-secondary);
     font-size: 0.85rem;
     margin-bottom: 1.5rem;
 }
@@ -157,6 +158,83 @@ body.admin-body {
 
 .login-card.shake {
     animation: shake 0.4s ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .login-card.shake {
+        animation: none;
+    }
+}
+
+.login-card .btn-login {
+    min-height: 44px;
+    margin-top: 1rem;
+}
+
+.login-senha {
+    position: relative;
+}
+
+.login-senha .form-control {
+    padding-right: 48px;
+}
+
+.login-senha button {
+    position: absolute;
+    right: 0;
+    top: 0;
+    width: 44px;
+    height: 100%;
+    background: none;
+    border: none;
+    color: var(--text-secondary);
+}
+
+.login-card .login-codigo {
+    font-family: ui-monospace, Menlo, monospace;
+    font-size: 1.25rem;
+    letter-spacing: 0.12em;
+    text-align: center;
+}
+
+.login-erro {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    margin-bottom: 1rem;
+    padding: 0.6rem 1rem;
+    background: rgba(231, 76, 60, 0.1);
+    border: 1px solid rgba(231, 76, 60, 0.3);
+    border-radius: var(--radius-sm);
+    color: #ff9a8d;
+    font-size: 0.85rem;
+}
+
+.login-links {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    margin-top: 0.75rem;
+}
+
+.login-links a {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 44px;
+    color: var(--text-secondary);
+    font-size: 0.85rem;
+    text-decoration: none;
+}
+
+.login-links a:hover {
+    color: #fff;
+}
+
+.login-card :is(a, button):focus-visible,
+.sf-corpo :is(a, button, input):focus-visible {
+    outline: 2px solid var(--secondary);
+    outline-offset: 2px;
 }
 
 /* ─── ADMIN LAYOUT ────────────────────────────────────── */
@@ -1040,6 +1118,99 @@ body.admin-body {
 
 .danger-zone .settings-header h6 {
     color: var(--danger);
+}
+
+/* ─── SEGUNDO FATOR ───────────────────────────────────── */
+.sf-corpo {
+    color: var(--text-secondary);
+    font-size: 0.88rem;
+}
+
+.sf-corpo p {
+    max-width: 62ch;
+    margin-bottom: 0.75rem;
+}
+
+.sf-corpo strong,
+.sf-corpo h3 {
+    color: #fff;
+}
+
+.sf-corpo h3 {
+    font-size: 1rem;
+    font-weight: 700;
+}
+
+.sf-corpo h3:focus {
+    outline: none;
+}
+
+.sf-corpo .btn-admin {
+    min-height: 44px;
+    text-decoration: none;
+}
+
+.sf-corpo .btn-admin:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+
+.sf-botoes {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-top: 0.75rem;
+}
+
+.sf-campo {
+    max-width: 320px;
+    margin-top: 1rem;
+}
+
+.sf-campo .form-control {
+    min-height: 44px;
+}
+
+.sf-chave {
+    display: block;
+    max-width: 420px;
+    padding: 0.75rem 1rem;
+    background: var(--admin-surface-2);
+    border-radius: var(--radius-sm);
+    color: var(--text-primary);
+    font-size: 1rem;
+    line-height: 1.7;
+    overflow-wrap: anywhere;
+    user-select: all;
+}
+
+.sf-lista {
+    white-space: pre;
+    columns: 2;
+}
+
+.sf-caixa {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 44px;
+    margin-top: 0.75rem;
+    color: var(--text-primary);
+    cursor: pointer;
+}
+
+.sf-corpo .sf-aviso {
+    color: var(--warning);
+}
+
+.sf-corpo .sf-status {
+    color: var(--text-primary);
+    margin: 0.75rem 0 0;
+}
+
+.sf-corpo .sf-erro {
+    margin: 0.35rem 0 0;
+    color: #ff9a8d;
 }
 
 /* ─── BUTTONS ─────────────────────────────────────────── */

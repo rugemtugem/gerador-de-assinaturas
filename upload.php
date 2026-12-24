@@ -66,7 +66,7 @@ if (!is_uploaded_file($f['tmp_name'])) {
 }
 
 // conta a tentativa antes de olhar o arquivo, senão dá para martelar com lixo
-if (rate_hits('upload|' . client_ip(), 3600, true) > UPLOAD_MAX_PER_HOUR) {
+if (rate_hits('upload|' . limit_ip(), 3600, true) > UPLOAD_MAX_PER_HOUR) {
     upload_fail('Muitos envios em pouco tempo. Tente de novo mais tarde.', 429);
 }
 

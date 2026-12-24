@@ -44,6 +44,102 @@ $config = get_config();
     </div>
 </div>
 
+<!-- Segundo fator -->
+<?php
+$sfLigado = sf_ligado();
+$sfRestam = $sfLigado ? sf_codigos_restantes() : 0;
+?>
+<div class="settings-card" id="segundoFator">
+    <div class="settings-header">
+        <h6><i class="bi bi-phone" style="color:var(--secondary);" aria-hidden="true"></i> Segundo fator</h6>
+    </div>
+    <div class="settings-body sf-corpo">
+        <!-- 1. como está -->
+        <div data-sf="inicio">
+            <?php if ($sfLigado): ?>
+                <p><strong>Ligado.</strong> Depois da senha, o painel pede um código do aplicativo autenticador.</p>
+                <p class="<?= $sfRestam <= 2 ? 'sf-aviso' : '' ?>">
+                    <?= $sfRestam === 0 ? 'Você não tem mais códigos de recuperação.' : ($sfRestam === 1 ? 'Resta 1 código de recuperação.' : "Restam $sfRestam códigos de recuperação.") ?>
+                    <?= $sfRestam <= 2 ? 'Gere outros antes que acabem.' : '' ?>
+                </p>
+                <div class="sf-botoes">
+                    <button type="button" class="btn-admin secondary" data-sf-ir="trocar">Gerar outros códigos</button>
+                    <button type="button" class="btn-admin danger" data-sf-ir="desligar">Desligar</button>
+                </div>
+            <?php else: ?>
+                <p><strong>Desligado.</strong> Hoje a senha basta para abrir o painel e apagar as imagens das assinaturas. Com o segundo fator, ele
+                    também pede um código do aplicativo autenticador, como o Google Authenticator.</p>
+                <button type="button" class="btn-admin primary" id="sfComecar">Ligar segundo fator</button>
+            <?php endif; ?>
+        </div>
+
+        <?php if (!$sfLigado): ?>
+            <!-- 2. chave e prova do aplicativo -->
+            <form data-sf="chave" data-passo="provar" hidden novalidate>
+                <h3 tabindex="-1">Cadastre a chave no aplicativo</h3>
+                <p>No aplicativo autenticador, escolha digitar a chave e cole esta. No celular, o link faz isso sozinho.</p>
+                <code class="sf-chave" id="sfChave"></code>
+                <div class="sf-botoes">
+                    <button type="button" class="btn-admin secondary" data-sf-copiar="sfChave">Copiar a chave</button>
+                    <a class="btn-admin secondary" id="sfLink" href="#">Abrir no aplicativo</a>
+                </div>
+                <div class="sf-campo">
+                    <label class="form-label" for="sfCodigo">Código de 6 números que ele mostrar</label>
+                    <input type="text" class="form-control" id="sfCodigo" name="codigo" inputmode="numeric" autocomplete="one-time-code" maxlength="10">
+                </div>
+                <div class="sf-botoes">
+                    <button type="submit" class="btn-admin primary">Conferir código</button>
+                    <button type="button" class="btn-admin secondary" data-sf-ir="inicio">Cancelar</button>
+                </div>
+            </form>
+        <?php else: ?>
+            <form data-sf="trocar" data-passo="codigos" hidden novalidate>
+                <h3 tabindex="-1">Gerar outros códigos</h3>
+                <p>Os códigos de recuperação antigos param de valer.</p>
+                <div class="sf-campo">
+                    <label class="form-label" for="sfCodigoTrocar">Código do aplicativo</label>
+                    <input type="text" class="form-control" id="sfCodigoTrocar" name="codigo" inputmode="numeric" autocomplete="one-time-code" maxlength="10">
+                </div>
+                <div class="sf-botoes">
+                    <button type="submit" class="btn-admin primary">Gerar códigos</button>
+                    <button type="button" class="btn-admin secondary" data-sf-ir="inicio">Cancelar</button>
+                </div>
+            </form>
+            <form data-sf="desligar" data-passo="desligar" hidden novalidate>
+                <h3 tabindex="-1">Desligar o segundo fator</h3>
+                <p>O painel volta a abrir só com a senha.</p>
+                <div class="sf-campo">
+                    <label class="form-label" for="sfSenha">Senha do painel</label>
+                    <input type="password" class="form-control" id="sfSenha" name="senha" autocomplete="current-password">
+                </div>
+                <div class="sf-campo">
+                    <label class="form-label" for="sfCodigoDesligar">Código do aplicativo ou de recuperação</label>
+                    <input type="text" class="form-control" id="sfCodigoDesligar" name="codigo" autocomplete="one-time-code" maxlength="20">
+                </div>
+                <div class="sf-botoes">
+                    <button type="submit" class="btn-admin danger">Desligar segundo fator</button>
+                    <button type="button" class="btn-admin secondary" data-sf-ir="inicio">Cancelar</button>
+                </div>
+            </form>
+        <?php endif; ?>
+
+        <!-- 3. códigos, uma vez só -->
+        <form data-sf="codigos" data-passo="<?= $sfLigado ? '' : 'ligar' ?>" hidden novalidate>
+            <h3 tabindex="-1">Guarde os códigos de recuperação</h3>
+            <p>Cada um vale uma vez, para entrar sem o celular. Eles não aparecem de novo.</p>
+            <code class="sf-chave sf-lista" id="sfCodigos"></code>
+            <div class="sf-botoes">
+                <button type="button" class="btn-admin secondary" data-sf-copiar="sfCodigos">Copiar os códigos</button>
+            </div>
+            <label class="sf-caixa"><input type="checkbox" class="admin-check" id="sfGuardei"> Guardei os códigos</label>
+            <div class="sf-botoes">
+                <button type="submit" class="btn-admin primary" id="sfFim" disabled><?= $sfLigado ? 'Concluir' : 'Ligar agora' ?></button>
+            </div>
+        </form>
+        <p class="sf-status" id="sfStatus" role="status"></p>
+    </div>
+</div>
+
 <!-- Uploads Config -->
 <div class="settings-card">
     <div class="settings-header">

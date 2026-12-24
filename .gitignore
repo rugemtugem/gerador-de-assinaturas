@@ -8,6 +8,7 @@ admin/data/config.json
 admin/data/config.json.bak
 admin/data/activity.log
 admin/data/admin-senha.php
+admin/data/admin-segundo-fator.php
 admin/data/limites.json
 admin/data/stats.json
 
