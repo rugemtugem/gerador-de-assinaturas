@@ -1281,6 +1281,18 @@ body {
     font-weight: 500;
 }
 
+/* o Copiar fica em cima do cartão branco: com a cor do .btn-secondary ele sumia */
+#copySignatureBtn.btn-secondary {
+    border-color: #cbd5e0;
+    color: #2d3748;
+    background: #ffffff;
+}
+
+#copySignatureBtn.btn-secondary:hover {
+    border-color: #992a2b;
+    color: #992a2b;
+}
+
 .btn-fundo-preview[aria-pressed="true"] {
     background: #1a202c;
     border-color: #1a202c;
